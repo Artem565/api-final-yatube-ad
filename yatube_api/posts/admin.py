@@ -1,3 +1,6 @@
+"""Регистрация моделей в панели администратора."""
 from django.contrib import admin
 
-# Register your models here.
+from .models import Comment, Follow, Group, Post
+
+admin.site.register((Post, Group, Comment, Follow))

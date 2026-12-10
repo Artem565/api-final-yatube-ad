@@ -1,3 +1,1 @@
-from django.test import TestCase
-
-# Create your tests here.
+"""Тесты API размещены в корневой директории tests."""

@@ -1,22 +1,43 @@
+"""Модели публикаций, комментариев, сообществ и подписок."""
 from django.contrib.auth import get_user_model
 from django.db import models
 
 User = get_user_model()
 
 
+class Group(models.Model):
+    """Сообщество, объединяющее публикации."""
+
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True)
+    description = models.TextField()
+
+    def __str__(self):
+        """Вернуть название сообщества."""
+        return self.title
+
+
 class Post(models.Model):
+    """Публикация автора."""
+
     text = models.TextField()
     pub_date = models.DateTimeField('Дата публикации', auto_now_add=True)
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='posts')
-    image = models.ImageField(
-        upload_to='posts/', null=True, blank=True)
+    image = models.ImageField(upload_to='posts/', null=True, blank=True)
+    group = models.ForeignKey(
+        Group, on_delete=models.SET_NULL, related_name='posts',
+        null=True, blank=True,
+    )
 
     def __str__(self):
+        """Вернуть текст публикации."""
         return self.text
 
 
 class Comment(models.Model):
+    """Комментарий к публикации."""
+
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='comments')
     post = models.ForeignKey(
@@ -24,3 +45,25 @@ class Comment(models.Model):
     text = models.TextField()
     created = models.DateTimeField(
         'Дата добавления', auto_now_add=True, db_index=True)
+
+
+class Follow(models.Model):
+    """Подписка одного пользователя на другого."""
+
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='follower')
+    following = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='following')
+
+    class Meta:
+        """Исключить повторные подписки."""
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=('user', 'following'), name='unique_user_following',
+            ),
+        ]
+
+    def __str__(self):
+        """Вернуть краткое описание подписки."""
+        return f'{self.user} → {self.following}'
